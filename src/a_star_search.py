@@ -93,5 +93,14 @@ class TriagemProblem(Problem):
                for (id, p_alta, tempo_espera) in s1)
 
   def h_func(self, node):
-    return sum(risco(p_alta, tempo_espera, self.tau)
-               for (id, p_alta, tempo_espera) in node.state)
+    if not node.state:
+      return 0.0
+    # todos os pacientes restantes tem o mesmo tempo de espera (incremento uniforme)
+    t = node.state[0][2]
+    ps = sorted((p_alta for (id, p_alta, tempo_espera) in node.state), reverse=True)
+    total = 0.0
+    mult = 0.0
+    for r, p_alta in enumerate(ps):
+      total += p_alta * mult
+      mult += math.exp((t + r + 1) / self.tau)
+    return total
