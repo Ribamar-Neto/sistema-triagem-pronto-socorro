@@ -1,5 +1,6 @@
 import random
 
+from graficos import gerar_graficos
 from rede_bayesiana import inferencia_condicao_paciente, ESTADOS
 from a_star_search import TriagemProblem, a_star_search
 
@@ -23,14 +24,20 @@ def criar_paciente(id, evidencia):
     return (id, p_gravidade_alta(evidencia), 0)
 
 
-def risco_acumulado(problem, ordem):
+def serie_risco_acumulado(problem, ordem):
     estado = problem.initial_state
     total = 0.0
+    serie = [0.0]
     for acao in ordem:
         prox = problem.result(estado, acao)
         total += problem.action_cost(estado, acao, prox)
+        serie.append(total)
         estado = prox
-    return total
+    return serie
+
+
+def risco_acumulado(problem, ordem):
+    return serie_risco_acumulado(problem, ordem)[-1]
 
 
 def ordem_fifo(pacientes):
@@ -53,14 +60,17 @@ def comparar(nome, pacientes):
     }
     print(f"=== {nome} ({len(pacientes)} pacientes) ===")
     riscos = {}
+    series = {}
     for estrategia, ordem in estrategias.items():
-        riscos[estrategia] = risco_acumulado(problem, ordem)
+        series[estrategia] = serie_risco_acumulado(problem, ordem)
+        riscos[estrategia] = series[estrategia][-1]
         print(f"{estrategia:8s} risco acumulado = {riscos[estrategia]:.4g}")
     minimo = min(riscos.values())
     if abs(riscos['A*'] - minimo) < 1e-6:
         print("A* produziu o menor risco acumulado.\n")
     else:
         print("ATENCAO: A* nao produziu o menor risco - revisar modelagem.\n")
+    return riscos, series
 
 
 # Cenários de teste
@@ -92,5 +102,8 @@ def cenario_medio(quantidade=25):
 
 
 if __name__ == "__main__":
-    comparar("Cenario pequeno", cenario_pequeno())
-    comparar("Cenario medio", cenario_medio())
+    resultados = {
+        "Cenario pequeno": comparar("Cenario pequeno", cenario_pequeno()),
+        "Cenario medio": comparar("Cenario medio", cenario_medio())
+    }
+    gerar_graficos(resultados)
