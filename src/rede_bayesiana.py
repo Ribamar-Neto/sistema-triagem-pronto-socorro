@@ -228,3 +228,20 @@ if __name__ == "__main__":
         print("A rede bayesiana é válida.")
     else:
         print("A rede bayesiana não é válida.")
+
+    # Exemplo de inferência para um paciente com febre, saturação e pressão
+    # alteradas, dor intensa e idoso/doença crônica.
+    paciente = {
+        'Febre': 'Sim',
+        'Saturacao de O^2': 'Sim',
+        'Pressao Arterial': 'Sim',
+        'Frequencia Cardiaca': 'Nao',
+        'Nivel de Dor': 'Sim',
+        'Idade + Doenca Cronica': 'Sim'
+    }
+    resultado = inferencia_condicao_paciente.query(
+        ['Gravidade'], evidence=paciente, show_progress=False)
+    print("\nExemplo de inferência para o paciente:")
+    for variavel, estado in paciente.items():
+        print(f"  {variavel}: {estado}")
+    print(resultado)
